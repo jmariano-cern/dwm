@@ -1,0 +1,41 @@
+void
+gaplessgrid(Monitor *m) {
+	unsigned int n, cols, rows, cn, rn, i, cx, cy, cw, ch;
+	Client *c;
+
+	for(n = 0, c = nexttiled(m->clients); c; c = nexttiled(c->next), n++) ; // set n to number windows
+	if(n == 0)
+		return;
+
+	/* grid dimensions */
+	// get number of cols and rows for grid
+	for(cols = 0; cols <= n/2; cols++)
+		if(cols*cols >= n)
+			break;
+	if(n == 5) /* set layout against the general calculation: not 1:2:2, but 2:3 */
+		cols = 2;
+	rows = n/cols;
+
+	/* window geometries */
+	cw = cols ? m->ww / cols : m->ww; // m->ww is (windowable) width of current monitor
+	// so if no cols, us whole width for column, else use width/col
+	cw = cw - (2*(m->gappx)); // adjust column width to allow gaps
+	cn = 0; /* current column number */
+	rn = 0; /* current row number */
+	for(i = 0, c = nexttiled(m->clients); c; i++, c = nexttiled(c->next)) {
+		if(i/rows + 1 > cols - n%cols)
+			rows = n/cols + 1;
+		ch = rows ? m->wh / rows : m->wh;
+		ch = ch - (2*(m->gappx)); // adjust column height to allow gaps
+		cx = m->wx + cn*cw;
+		cx = cx + m->gappx; // shift window x pos to account for gap
+		cy = m->wy + rn*ch;
+		cy = cy + m->gappx; // shift window y pos to account for gap
+		resize(c, cx, cy, cw - 2 * c->bw, ch - 2 * c->bw, False);
+		rn++;
+		if(rn >= rows) {
+			rn = 0;
+			cn++;
+		}
+	}
+}
