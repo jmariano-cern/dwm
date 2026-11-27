@@ -1070,6 +1070,11 @@ manage(Window w, XWindowAttributes *wa)
 		applyrules(c);
 	}
 
+  /* constrain oversized transient windows to monitor */
+	if (trans != None) {
+		c->w = MIN(c->w, c->mon->ww * 9 / 10);
+		c->h = MIN(c->h, c->mon->wh * 9 / 10);
+	}
 	if (c->x + WIDTH(c) > c->mon->wx + c->mon->ww)
 		c->x = c->mon->wx + c->mon->ww - WIDTH(c);
 	if (c->y + HEIGHT(c) > c->mon->wy + c->mon->wh)
